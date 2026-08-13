@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import {
+  findProjectRoot,
   stableId,
   type DiscoveredItem,
   type FormatAdapter,
@@ -19,44 +19,12 @@ import {
  * - global: ~/.claude/CLAUDE.md            (user memory)
  * - project: <project>/CLAUDE.md, <project>/packages/x/AGENTS.md, …
  *
- * We match on the file name (cheap) and derive project membership by
- * walking upwards for a project marker (`.git` / `package.json`).
+ * We match on the file name (cheap) and derive project membership via
+ * core's `findProjectRoot`.
  */
 const INSTRUCTION_FILES = new Set(["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"]);
 
-/** How many parent directories above the file we inspect for a project marker. */
-const MAX_PARENT_LEVELS = 6;
-
 const MAX_DESCRIPTION_LENGTH = 120;
-
-/**
- * Nearest enclosing project directory for a nested instruction file.
- *
- * `.git` wins over `package.json` even when a `package.json` sits closer:
- * in a monorepo every workspace has its own package.json, and
- * `<repo>/packages/frontend/AGENTS.md` belongs to the repo, not to the
- * workspace. Falls back to the file's own directory when nothing is found.
- *
- * Sync I/O is fine here — this runs in `parse` (async, per matched file),
- * never in `matches`.
- */
-function findProjectRoot(startDir: string, homeDir: string): string {
-  let packageRoot: string | undefined;
-  let dir = startDir;
-
-  for (let level = 0; level <= MAX_PARENT_LEVELS; level++) {
-    // Never walk past the home directory: a stray ~/package.json must not
-    // turn the whole home directory into "the project".
-    if (dir === homeDir) break;
-    if (existsSync(join(dir, ".git"))) return dir;
-    if (!packageRoot && existsSync(join(dir, "package.json"))) packageRoot = dir;
-    const parent = dirname(dir);
-    if (parent === dir) break; // filesystem root
-    dir = parent;
-  }
-
-  return packageRoot ?? startDir;
-}
 
 function truncate(text: string): string {
   if (text.length <= MAX_DESCRIPTION_LENGTH) return text;

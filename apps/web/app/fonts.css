@@ -1,0 +1,15 @@
+/**
+ * System font stacks, deliberately. skillary is built and packed offline —
+ * next/font/google downloads font files at build time, which would make
+ * `bun run build` fail on a plane and add weight to the npm tarball for no
+ * benefit in a local-only tool.
+ */
+:root {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  --font-heading: var(--font-sans);
+}

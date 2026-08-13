@@ -27,6 +27,7 @@ export const config = [
     },
   },
   {
-    ignores: ["dist/**", ".next/**", "**/.turbo/**", "**/coverage/**"],
+    // `out/**` is the Next.js static export — build output, same as `.next/**`.
+    ignores: ["dist/**", ".next/**", "out/**", "**/.turbo/**", "**/coverage/**"],
   },
 ]

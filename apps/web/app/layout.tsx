@@ -1,17 +1,14 @@
-import { Geist, Geist_Mono, JetBrains_Mono, Nunito_Sans } from "next/font/google"
+import type { Metadata } from "next"
 
 import "@workspace/ui/globals.css"
+import "./fonts.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@workspace/ui/lib/utils";
 
-const nunitoSansHeading = Nunito_Sans({subsets:['latin'],variable:'--font-heading'});
-
-const fontSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
-})
-
-const jetbrainsMono = JetBrains_Mono({subsets:['latin'],variable:'--font-mono'})
+export const metadata: Metadata = {
+  title: "skillary",
+  description:
+    "A local library for all your AI skills and instruction files. Read-only, local-first, nothing leaves your machine.",
+}
 
 export default function RootLayout({
   children,
@@ -19,11 +16,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontSans.variable, "font-mono", jetbrainsMono.variable, nunitoSansHeading.variable)}
-    >
+    <html lang="en" suppressHydrationWarning className="font-mono antialiased">
       <body>
         <ThemeProvider>{children}</ThemeProvider>
       </body>

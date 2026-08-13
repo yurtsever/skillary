@@ -1,46 +1,96 @@
 #!/usr/bin/env node
 /**
- * skillary CLI — Milestone 1: scan & print.
- * Milestone 2 will add: start local server + open the web UI.
+ * skillary CLI.
+ *
+ *   skillary [paths...]           start the local web UI and open a browser
+ *   skillary scan [paths...]      print what is on this machine and exit
+ *
+ * Everything stays on the machine it runs on: the server binds to 127.0.0.1
+ * and nothing is ever written or uploaded.
  */
-import { scan } from "@skillary/core";
-import { claudeSkillsAdapter } from "@skillary/adapter-claude-skills";
-import { instructionFilesAdapter } from "@skillary/adapter-instruction-files";
-import { cursorRulesAdapter } from "@skillary/adapter-cursor-rules";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { runScanCommand } from "./scan-command.js";
+import { startServer } from "./server.js";
 
-const args = process.argv.slice(2);
-const verbose = args.includes("--verbose");
-const roots = args.filter((a) => !a.startsWith("--"));
+const HELP = `
+skillary — a local library for your AI skills and instruction files
 
-const result = await scan(
-  [claudeSkillsAdapter(), instructionFilesAdapter(), cursorRulesAdapter()],
-  {
-  roots: roots.length > 0 ? roots : undefined,
-});
+Usage
+  skillary [paths...]          Start the local web UI (default: your home directory)
+  skillary scan [paths...]     Print everything that was found and exit
 
-console.log(`\nskillary — scanned ${result.scannedRoots.length} root(s) in ${result.durationMs} ms\n`);
+Options
+  --no-open                    Start the server without opening a browser
+  --port <number>              First port to try (default: 4820)
+  --verbose                    (scan) list paths that were skipped
+  -h, --help                   Show this help
+  -v, --version                Show the version
 
-if (result.items.length === 0) {
-  console.log("No skills found. Try passing a directory: skillary ~/projects\n");
-} else {
-  const byScope = { global: 0, project: 0 };
-  for (const item of result.items) byScope[item.scope]++;
-  console.log(`Found ${result.items.length} item(s) — ${byScope.global} global, ${byScope.project} in projects:\n`);
-  for (const item of result.items) {
-    const scope = item.scope === "global" ? "[global]" : `[${item.projectRoot ?? "project"}]`;
-    console.log(`  • ${item.name}  [${item.formatLabel}] ${scope}`);
-    if (item.description) console.log(`      ${item.description}`);
-    console.log(`      ${item.path}\n`);
+The server binds to 127.0.0.1 only. skillary never writes to your files —
+the single action it can take is opening one in your editor.
+`;
+
+async function readVersion(): Promise<string> {
+  try {
+    const pkgPath = resolve(dirname(fileURLToPath(import.meta.url)), "../package.json");
+    const pkg: unknown = JSON.parse(await readFile(pkgPath, "utf8"));
+    const version = (pkg as { version?: unknown }).version;
+    return typeof version === "string" ? version : "unknown";
+  } catch {
+    return "unknown";
   }
 }
 
-if (result.issues.length > 0) {
-  console.log(`${result.issues.length} path(s) skipped due to errors (permissions etc.) — this is fine.`);
-  if (verbose) {
-    for (const issue of result.issues) {
-      console.log(`  ! ${issue.path}\n    ${issue.message}`);
+/**
+ * Split argv into scan roots and options. `--port` consumes the token after
+ * it, which must not then be mistaken for a directory to scan.
+ */
+function parseServeArgs(args: string[]): { roots: string[]; port?: number } {
+  const roots: string[] = [];
+  let port: number | undefined;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "--port") {
+      const raw = args[++i];
+      const value = Number(raw);
+      if (!Number.isInteger(value) || value < 1 || value > 65535) {
+        console.error(`skillary: --port expects a number between 1 and 65535, got "${raw ?? ""}"`);
+        process.exit(1);
+      }
+      port = value;
+    } else if (!arg.startsWith("--")) {
+      roots.push(arg);
     }
-  } else {
-    console.log(`  Run with --verbose to see which paths.`);
   }
+
+  return { roots, port };
+}
+
+const argv = process.argv.slice(2);
+
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(HELP);
+  process.exit(0);
+}
+
+if (argv.includes("--version") || argv.includes("-v")) {
+  console.log(await readVersion());
+  process.exit(0);
+}
+
+if (argv[0] === "scan") {
+  await runScanCommand(argv.slice(1));
+} else {
+  const { roots, port } = parseServeArgs(argv);
+
+  await startServer({
+    roots,
+    port,
+    // --serve-only is accepted as an alias because it reads well next to
+    // `next dev` when working on the UI itself.
+    open: !argv.includes("--no-open") && !argv.includes("--serve-only"),
+  });
 }

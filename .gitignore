@@ -28,6 +28,9 @@ dist
 .DS_Store
 *.pem
 
+# npm pack output
+*.tgz
+
 # debug
 npm-debug.log*
 yarn-debug.log*

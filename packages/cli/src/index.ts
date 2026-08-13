@@ -6,12 +6,15 @@
 import { scan } from "@skillary/core";
 import { claudeSkillsAdapter } from "@skillary/adapter-claude-skills";
 import { instructionFilesAdapter } from "@skillary/adapter-instruction-files";
+import { cursorRulesAdapter } from "@skillary/adapter-cursor-rules";
 
 const args = process.argv.slice(2);
 const verbose = args.includes("--verbose");
 const roots = args.filter((a) => !a.startsWith("--"));
 
-const result = await scan([claudeSkillsAdapter(), instructionFilesAdapter()], {
+const result = await scan(
+  [claudeSkillsAdapter(), instructionFilesAdapter(), cursorRulesAdapter()],
+  {
   roots: roots.length > 0 ? roots : undefined,
 });
 

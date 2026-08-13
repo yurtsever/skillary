@@ -47,6 +47,20 @@
         "vitest": "^2.1.0",
       },
     },
+    "packages/adapter-cursor-rules": {
+      "name": "@skillary/adapter-cursor-rules",
+      "version": "0.0.1",
+      "dependencies": {
+        "@skillary/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@skillary/adapter-claude-skills": "workspace:*",
+        "@skillary/adapter-instruction-files": "workspace:*",
+        "@types/node": "^22.10.0",
+        "typescript": "^5.7.0",
+        "vitest": "^2.1.0",
+      },
+    },
     "packages/adapter-instruction-files": {
       "name": "@skillary/adapter-instruction-files",
       "version": "0.0.1",
@@ -68,6 +82,7 @@
       },
       "dependencies": {
         "@skillary/adapter-claude-skills": "workspace:*",
+        "@skillary/adapter-cursor-rules": "workspace:*",
         "@skillary/adapter-instruction-files": "workspace:*",
         "@skillary/core": "workspace:*",
       },
@@ -478,6 +493,8 @@
     "@sindresorhus/merge-streams": ["@sindresorhus/merge-streams@4.0.0", "", {}, "sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ=="],
 
     "@skillary/adapter-claude-skills": ["@skillary/adapter-claude-skills@workspace:packages/adapter-claude-skills"],
+
+    "@skillary/adapter-cursor-rules": ["@skillary/adapter-cursor-rules@workspace:packages/adapter-cursor-rules"],
 
     "@skillary/adapter-instruction-files": ["@skillary/adapter-instruction-files@workspace:packages/adapter-instruction-files"],
 

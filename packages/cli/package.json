@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@skillary/adapter-claude-skills": "workspace:*",
+    "@skillary/adapter-cursor-rules": "workspace:*",
     "@skillary/adapter-instruction-files": "workspace:*",
     "@skillary/core": "workspace:*"
   },

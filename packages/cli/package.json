@@ -1,0 +1,29 @@
+{
+  "name": "skillary",
+  "version": "0.0.1",
+  "description": "A local library for all your AI skills and instruction files. Scans your machine for Claude Skills, CLAUDE.md, AGENTS.md and Cursor Rules — read-only, local-first, nothing leaves your machine.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "skillary": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "echo 'no tests yet'",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@skillary/adapter-claude-skills": "workspace:*",
+    "@skillary/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

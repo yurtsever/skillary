@@ -4,8 +4,25 @@
   "description": "A local library for all your AI skills and instruction files. Scans your machine for Claude Skills, CLAUDE.md, AGENTS.md and Cursor Rules — read-only, local-first, nothing leaves your machine.",
   "type": "module",
   "license": "MIT",
+  "keywords": [
+    "claude",
+    "claude-skills",
+    "cursor",
+    "agents",
+    "cli",
+    "local-first"
+  ],
+  "homepage": "https://github.com/yurtsever/skillary#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yurtsever/skillary.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/yurtsever/skillary/issues"
+  },
   "bin": {
-    "skillary": "./dist/index.js"
+    "skillary": "dist/index.js"
   },
   "files": [
     "dist"
